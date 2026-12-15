@@ -29,7 +29,7 @@ jobs:
       - name: Show test results
         if: always()
         run: |
-          grep -nE 'FAILED|PASSED|tests completed|BUILD ' /tmp/test.log | tail -40 || true
+          grep -nE '^e: |error:|FAILED|PASSED|tests completed|BUILD ' /tmp/test.log | tail -40 || true
           find app/build/test-results -name '*.xml' -exec grep -h '<testsuite' {} \; 2>/dev/null | head -20 || true
       - uses: actions/upload-artifact@v4
         if: always()
