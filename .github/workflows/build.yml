@@ -36,16 +36,38 @@ jobs:
         with:
           name: unit-test-results
           path: app/build/test-results/testDebugUnitTest/*.xml
+      - name: Set up the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "KEYSTORE_B64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/picturesong.jks"
+          ls -l "$RUNNER_TEMP/picturesong.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/picturesong.jks" >> "$GITHUB_ENV"
       - name: Build the APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --no-daemon --console=plain 2>&1 | tee /tmp/build.log
+          gradle :app:assembleRelease --no-daemon --console=plain 2>&1 | tee /tmp/build.log
       - name: Show errors
         if: failure()
         run: |
           grep -nE '^e: |error:|^> Task .*FAILED|What went wrong' -A3 /tmp/build.log | head -120 || true
       - name: Rename
-        run: cp app/build/outputs/apk/debug/app-debug.apk picturesong.apk && ls -l picturesong.apk
+        run: cp app/build/outputs/apk/release/app-release.apk picturesong.apk && ls -l picturesong.apk
+      - name: Check the signer
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs picturesong.apk | tee /tmp/certs.txt
+          CERT=$(grep -i "certificate SHA-256 digest" /tmp/certs.txt | head -1 | awk '{print $NF}' | tr 'A-F' 'a-f')
+          echo "cert=$CERT"
+          if [ "$CERT" != "1c942c32a9c961f08e319fbbbdb994f2baeacf4034d516e8c03383e861869fb3" ]; then
+            echo "SIGNER MISMATCH: this APK would not install over the previous one"; exit 1
+          fi
+          echo "SIGNER OK"
       - uses: actions/upload-artifact@v4
         with:
           name: picturesong-apk
