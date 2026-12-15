@@ -22,6 +22,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --no-daemon --console=plain 2>&1 | tee /tmp/test.log
+      - name: Show test results
+        if: always()
+        run: |
+          grep -nE 'FAILED|PASSED|tests completed|BUILD ' /tmp/test.log | tail -40 || true
+          find app/build/test-results -name '*.xml' -exec grep -h '<testsuite' {} \; 2>/dev/null | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: app/build/test-results/testDebugUnitTest/*.xml
       - name: Build the APK
         run: |
           set -o pipefail
