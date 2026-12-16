@@ -73,6 +73,7 @@ jobs:
           name: picturesong-apk
           path: picturesong.apk
       - name: Publish to the latest release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -88,6 +89,7 @@ jobs:
           printf '{"versionCode":%s,"versionName":"%s","apk":"https://github.com/mohamedgipril1792022-code/picturesong/releases/download/latest/picturesong.apk","sha256":"%s","notes":"نسخة %s"}\n' "$CODE" "$NAME" "$SHA" "$NAME" > public/version.json
           cat public/version.json
       - name: Publish version.json to GitHub Pages
+        if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
