@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.gipril.picturesong'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.gipril.picturesong'
+        minSdk 24
+        targetSdk 33
+        versionCode 27
+        versionName '4.0'
+    }
+
+    signingConfigs {
+        release {
+            // the key that never changes, so every update installs over the previous one
+            storeFile file(System.getenv("KEYSTORE_PATH") ?: "picturesong.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+            keyAlias System.getenv("KEY_ALIAS") ?: "picturesong"
+            keyPassword System.getenv("KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions { jvmTarget = '17' }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

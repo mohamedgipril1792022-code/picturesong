@@ -13,8 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack sources
-        run: cat src.b64.p1 src.b64.p2 src.b64.p3 | base64 -d | tar xz && ls -R app/src/main/java | head -20
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
