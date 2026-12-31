@@ -1,0 +1,12 @@
+12-31 23:54:16.789  7830  7830 I picturesong: SELFTEST voice ms=3077 bytes=39290
+12-31 23:54:21.300  7918  7918 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 23:54:21.320  7918  7918 I AndroidRuntime: Using default boot image
+12-31 23:54:21.320  7918  7918 I AndroidRuntime: Leaving lock profiling enabled
+12-31 23:54:21.497  7918  7918 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-31 23:54:49.395  7830  8143 W picturesong: update check failed
+12-31 23:55:37.345  8504  8526 I picturesong: SELFTEST note بيجهّز…
+12-31 23:55:37.584  8504  8526 I picturesong: SELFTEST note بيجهّز الصوت…
+12-31 23:56:39.059  8504  8526 I picturesong: SELFTEST film ms=61706 bytes=20758646 [audio/mp4a-latm ms=24798] [video/avc 1600x1200 ms=24800]
+12-31 23:58:14.567  8504  8526 I picturesong: SELFTEST canCopy=true
+12-31 23:58:23.111  8504  8526 I picturesong: SELFTEST copy bytes=110090 [video/avc 640x360 ms=3999] [audio/mp4a-latm ms=3947]
+12-31 23:58:23.111  8504  8526 I picturesong: SELFTEST done
