@@ -35,7 +35,7 @@ class Kit(private val act: Activity) {
 
     fun label(t: String, size: Float = 14f, color: Int = Ui.TEXT, bold: Boolean = false): TextView = TextView(act).apply {
         text = t; textSize = size; setTextColor(color)
-        typeface = if (bold) Art.face(act, 0) else Art.face(act, 1)
+        typeface = if (bold) Art.face(act, 0) else Art.uiFace(act)
         includeFontPadding = true
     }
 

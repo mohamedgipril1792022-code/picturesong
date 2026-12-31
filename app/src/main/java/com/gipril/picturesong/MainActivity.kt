@@ -288,12 +288,21 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------ the clips
 
     private fun strip() {
+        val first = strip.childCount == 0
         strip.removeAllViews()
         for (i in p.clips.indices) strip.addView(tile(i))
         if (p.clips.isNotEmpty()) strip.addView(k.icon(R.drawable.i_plus, Ui.ACCENT).apply {
             background = k.shape(Ui.CARD, 12, Ui.DIV); setPadding(k.dp(20), k.dp(20), k.dp(20), k.dp(20)); contentDescription = "إضافة"
             setOnClickListener { pickMedia() }
         }, LinearLayout.LayoutParams(k.dp(68), k.dp(68)).apply { marginStart = k.dp(4) })
+        // the first clip is on the right; the chosen one is kept in sight
+        stripScroll.post {
+            val v = if (sel >= 0) strip.getChildAt(sel) else null
+            if (v != null) {
+                val x = stripScroll.scrollX
+                if (v.left < x || v.right > x + stripScroll.width) stripScroll.smoothScrollTo(v.left + v.width / 2 - stripScroll.width / 2, 0)
+            } else if (first) stripScroll.post { stripScroll.scrollTo(strip.width, 0) }
+        }
     }
 
     private fun tile(i: Int): View {
@@ -317,7 +326,7 @@ class MainActivity : Activity() {
         if (c.kind != Clip.CARD && c.text.isNotBlank()) box.addView(badge(R.drawable.i_text), FrameLayout.LayoutParams(k.dp(20), k.dp(20), Gravity.TOP or Gravity.START))
         if (c.kind == Clip.VIDEO) box.addView(badge(R.drawable.i_video), FrameLayout.LayoutParams(k.dp(20), k.dp(20), Gravity.TOP or Gravity.END))
         box.addView(k.label(arabic(String.format(java.util.Locale.US, "%.1f", c.durMs / 1000f)) + " ث", 10f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; setBackgroundColor(0x99000000.toInt()); includeFontPadding = false; setPadding(0, k.dp(2), 0, k.dp(3))
+            gravity = Gravity.CENTER; setBackgroundColor(0x99000000.toInt()); includeFontPadding = false
         }, FrameLayout.LayoutParams(FULL, WRAP, Gravity.BOTTOM))
         if (i == sel) box.foreground = k.shape(Color.TRANSPARENT, 12).apply { setStroke(k.dp(3), Ui.ACCENT) }
         box.setOnClickListener { select(if (sel == i) -1 else i) }
@@ -455,7 +464,7 @@ class MainActivity : Activity() {
             add("later", R.drawable.i_right, "أخّر", false) { move(sel, sel + 1) }
             add("delete", R.drawable.i_delete, "مسح", false) { p.clips.removeAt(sel); sel = -1; tool = ""; commit() }
         } else if (p.clips.isNotEmpty()) {
-            add("song", R.drawable.i_music, "الأغنية", p.song.isNotBlank() || tool == "song")
+            add("song", R.drawable.i_music, "الأغنية")
             add("templates", R.drawable.i_magic, "قوالب")
             add("card", R.drawable.i_card, "شاشة كلام", false) { addCard() }
             add("trans", R.drawable.i_trans, "الانتقال")
@@ -469,7 +478,7 @@ class MainActivity : Activity() {
                 for (q in p.clips) if (q.kind == Clip.IMAGE) q.motion = on
                 commit()
             }
-            add("voice", R.drawable.i_mic, "صوتك", p.voice.isNotBlank() || tool == "voice")
+            add("voice", R.drawable.i_mic, "صوتك")
             if (p.clips.any { it.kind == Clip.VIDEO }) add("sound", R.drawable.i_sound, "صوت الفيديو")
             add("sign", R.drawable.i_sign, "اسمك")
         }

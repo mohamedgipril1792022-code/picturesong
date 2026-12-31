@@ -20,7 +20,7 @@ adb shell am force-stop $P
 adb shell am start -W -n $P/.MainActivity --es selftest run
 for i in $(seq 1 90); do sleep 5; adb logcat -d -s picturesong | grep -qE "SELFTEST (done|failed)" && break; done
 adb logcat -d > /tmp/all.log
-grep -E "picturesong|AndroidRuntime|FATAL" /tmp/all.log | tail -200 > shots/log.txt
+grep -E "picturesong|FATAL|MediaCodec|CCodec|Codec2|SurfaceTexture|c2\." /tmp/all.log | tail -300 > shots/log.txt
 for f in transitions clips frames; do adb exec-out run-as $P cat files/selftest/$f.png > shots/$f.png; done
 adb exec-out run-as $P cat files/selftest/film.mp4 > shots/film.mp4
 true

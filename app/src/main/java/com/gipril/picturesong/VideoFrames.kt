@@ -40,6 +40,7 @@ class VideoFrames(ctx: Context, uri: String) {
     private var pend = -1
     private var pendUs = 0L
     private var lastUs = -1L
+    private var fed = false               // the decoder has been given something, so a seek must empty it
     private var fresh = true              // nothing taken since the last seek
 
     init {
@@ -88,7 +89,9 @@ class VideoFrames(ctx: Context, uri: String) {
 
     private fun seek(us: Long) {
         if (pend >= 0) { codec.releaseOutputBuffer(pend, false); pend = -1 }
-        codec.flush()
+        // emptying a decoder that has read nothing yet would throw away its own setup data
+        if (fed) codec.flush()
+        fed = false
         ex.seekTo(us, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         inputEnd = false; outputEnd = false; fresh = true; lastUs = us
     }
@@ -101,6 +104,7 @@ class VideoFrames(ctx: Context, uri: String) {
                 val n = ex.readSampleData(codec.getInputBuffer(i)!!, 0)
                 if (n < 0) { codec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inputEnd = true }
                 else { codec.queueInputBuffer(i, 0, n, ex.sampleTime, 0); ex.advance() }
+                fed = true
             }
         }
         val o = codec.dequeueOutputBuffer(info, 2_000)

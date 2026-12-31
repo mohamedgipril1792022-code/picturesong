@@ -58,6 +58,12 @@ object Art {
         }
     }
 
+    /** the app's own lettering */
+    @Synchronized
+    fun uiFace(ctx: Context): Typeface = faces.getOrPut(-1) {
+        try { Typeface.createFromAsset(ctx.assets, "fonts/ui.ttf") } catch (t: Throwable) { Typeface.DEFAULT }
+    }
+
     // ------------------------------------------------------------------ sources
 
     /** decoded pictures, so placing one with two fingers does not read the file for every move */

@@ -205,7 +205,7 @@ class Preview(private val ctx: Context, private val onPlan: (Plan) -> Unit, priv
             val s = scene!!
             s.setPlan(pl)
             val t = if (playing) (System.nanoTime() / 1_000_000 - base).coerceIn(0L, maxOf(0L, pl.total - 1)) else pos
-            s.draw(t, outW, outH)
+            s.draw(t, outW, outH, !playing)
             e.swap()
         } catch (t: Throwable) {
             Log.e("picturesong", "preview frame failed", t)

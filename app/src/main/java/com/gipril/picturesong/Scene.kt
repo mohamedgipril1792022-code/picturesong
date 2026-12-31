@@ -55,6 +55,7 @@ class Scene(private val ctx: Context, private val w: Int, private val h: Int, pr
     private var video: VideoFrames? = null
     private var videoUri = ""
     private var badVideo = ""
+    private var resting = false
 
     init {
         GLES20.glGenFramebuffers(2, fbo, 0)
@@ -75,7 +76,9 @@ class Scene(private val ctx: Context, private val w: Int, private val h: Int, pr
 
     // ------------------------------------------------------------------ one frame
 
-    fun draw(t: Long, outW: Int, outH: Int) {
+    /** [still]: the film is paused, so the words are shown in place and not on their way in */
+    fun draw(t: Long, outW: Int, outH: Int, still: Boolean = false) {
+        resting = still
         val pl = plan ?: return
         if (pl.slots.isEmpty()) {
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
@@ -171,7 +174,7 @@ class Scene(private val ctx: Context, private val w: Int, private val h: Int, pr
         if (c.text.isBlank()) return
         val tx = tex(textKey(c)) { Art.words(ctx, c, w, h).let { if (it == null) Art1(null, 0f, 0f) else Art1(it.bitmap, it.x, it.y) } }
         if (tx.id == 0) return
-        val inn = if (c.textAnim == 0) 1f else ease(((local - 150f) / minOf(700f, s.dur * 0.35f)).coerceIn(0f, 1f))
+        val inn = if (c.textAnim == 0 || resting) 1f else ease(((local - 150f) / minOf(700f, s.dur * 0.35f)).coerceIn(0f, 1f))
         if (inn <= 0f) return
         var x = tx.x; var y = tx.y; var tw = tx.w; var th = tx.h
         var a = 1f
