@@ -116,6 +116,10 @@ class MainActivity : Activity() {
                     select(intent.getIntExtra("sel", -1)); tool = intent.getStringExtra("tool") ?: ""; showTools()
                     if (intent.getBooleanExtra("play", false)) { preview.seek(3000); preview.play() }
                     if (intent.getBooleanExtra("sheet", false)) exportSheet()
+                    if (intent.getBooleanExtra("record", false)) {
+                        startRecording()
+                        ui.postDelayed({ stopRecording(); Log.i(tag, "SELFTEST voice ms=" + p.voiceMs + " bytes=" + File(p.voice).length()) }, 3000)
+                    }
                 }, 2500)
             }
         } else {
@@ -688,7 +692,7 @@ class MainActivity : Activity() {
             r.addView(k.button("شيلها", false) { p.song = ""; p.trimStartMs = 0; p.trimEndMs = 0; p.beatSync = false; commit() }, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = k.dp(8) })
         }
         box.addView(k.gap(r))
-        if (p.song.isNotBlank()) {
+        if (p.song.isNotBlank() && p.clips.any { it.kind == Clip.IMAGE }) {
             box.addView(k.gap(k.label("لو الأغنية أطول من الصور", 12f, Ui.MUTED), 10))
             box.addView(k.gap(k.chips(listOf("الصور تتكرر لآخرها", "الأغنية تقف مع آخر صورة"), if (p.loop) 0 else 1) { p.loop = it == 0; commit() }, 4))
         }

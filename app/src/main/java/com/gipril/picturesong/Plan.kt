@@ -54,7 +54,9 @@ object Planner {
         val len = songLen(ctx, p)
         val slots = Timeline.build(
             p.clips.map { Timeline.Item(it.durMs.toLong(), it.kind == Clip.CARD) }, len,
-            if (p.beatSync && len > 0) beats(ctx, p) else null, p.loop
+            if (p.beatSync && len > 0) beats(ctx, p) else null,
+            // pictures can go round for a longer song; a film made only of videos ends with the last one
+            p.loop && p.clips.any { it.kind == Clip.IMAGE }
         )
         val (iw, ih) = shape(ctx, p)
         val (w, h) = Frames.target(p.size, iw, ih)

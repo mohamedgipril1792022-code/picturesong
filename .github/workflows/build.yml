@@ -74,8 +74,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: picturesong
-          body: "حمّل picturesong.apk وثبّته على الفون."
+          name: حكاية
+          body: "حمّل picturesong.apk وثبّته على الفون. (البرنامج كان اسمه لقطة)"
           files: picturesong.apk
       - name: Write version.json
         run: |
@@ -83,7 +83,7 @@ jobs:
           SHA=$(sha256sum picturesong.apk | awk '{print $1}')
           CODE=$(grep -o 'versionCode [0-9]*' app/build.gradle | awk '{print $2}')
           NAME=$(grep -o "versionName '[^']*'" app/build.gradle | sed "s/versionName '//;s/'//")
-          printf '{"versionCode":%s,"versionName":"%s","apk":"https://github.com/mohamedgipril1792022-code/picturesong/releases/download/latest/picturesong.apk","sha256":"%s","notes":"نسخة %s"}\n' "$CODE" "$NAME" "$SHA" "$NAME" > public/version.json
+          printf '{"versionCode":%s,"versionName":"%s","apk":"https://github.com/mohamedgipril1792022-code/picturesong/releases/download/latest/picturesong.apk","sha256":"%s","notes":"%s"}\n' "$CODE" "$NAME" "$SHA" "$(tr -d '\n"' < notes.txt)" > public/version.json
           cat public/version.json
       - name: Publish version.json to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
