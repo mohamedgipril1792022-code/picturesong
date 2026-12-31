@@ -311,6 +311,9 @@ object Media {
             const val MAX_WAITING = 4096
         }
 
+        /** a video filmed standing up is stored lying down with a note: the copy needs the note too */
+        fun turn(degrees: Int) { if (degrees % 360 != 0) m.setOrientationHint(((degrees % 360) + 360) % 360) }
+
         fun addTrack(f: MediaFormat): Int {
             val i = m.addTrack(f)
             tracks++

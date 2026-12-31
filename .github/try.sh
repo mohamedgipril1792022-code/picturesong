@@ -25,5 +25,5 @@ for i in $(seq 1 90); do sleep 5; adb logcat -d -s picturesong | grep -qE "SELFT
 adb logcat -d > /tmp/all.log
 grep -E " picturesong: |FATAL|AndroidRuntime: [^V]" /tmp/all.log | tail -300 > shots/log.txt
 for f in transitions clips frames; do adb exec-out run-as $P cat files/selftest/$f.png > shots/$f.png; done
-adb exec-out run-as $P cat files/selftest/film.mp4 > shots/film.mp4
+adb exec-out run-as $P cat files/selftest/copy.mp4 > shots/copy.mp4
 true

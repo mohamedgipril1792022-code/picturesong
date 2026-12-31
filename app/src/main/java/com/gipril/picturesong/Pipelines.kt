@@ -73,6 +73,7 @@ object Pipelines {
             val mux = Media.Muxer(out.absolutePath)
             var aac: Media.AacTrack? = null
             try {
+                if (fmt.containsKey(MediaFormat.KEY_ROTATION)) mux.turn(fmt.getInteger(MediaFormat.KEY_ROTATION))
                 val vTrack = mux.addTrack(fmt)
                 val startFrame = trimStartMs * pcm.rate / 1000
                 val endFrame = if (trimEndMs > 0) trimEndMs * pcm.rate / 1000 else pcm.frames
